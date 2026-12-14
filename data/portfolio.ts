@@ -14,16 +14,19 @@ import type {
 export const owner = {
   name: "Newthon Silveira Araujo",
   shortName: "Newt",
-  role: "Desenvolvedor Frontend",
+  role: "Desenvolvedor de Software",
   location: "Brasil",
-  // TODO: ajuste o status.
-  status: "Aberto a oportunidades",
   bio: [
-    "Sou um desenvolvedor construindo interfaces com personalidade, cuidado visual e atenção à experiência de uso.",
-    "Este computador guarda meus projetos, desenhos e detalhes da minha trajetória.",
+    "Sou desenvolvedor e estudante de Engenharia de Software, e gosto de trabalhar além do código: participo desde o levantamento de requisitos e o entendimento do problema até o desenho da solução, a implementação e a entrega.",
+    "Acredito que um bom software nasce de boas decisões antes da primeira linha — e de cuidado com quem vai usar. Este computador guarda meus projetos e um pouco da minha trajetória.",
   ],
-  // TODO: preencha formação, interesses e idiomas reais.
-  education: [{ title: "Curso / instituição", detail: "Ano — ano" }],
+  education: [
+    {
+      title: "Engenharia de Software — Uninter",
+      detail: "2024 — 2028 · cursando",
+    },
+  ],
+  // TODO: confirme interesses e o nível de inglês.
   interests: ["Interfaces", "Desenho", "Web antiga"],
   languages: [
     { name: "Português", level: "Nativo" },
@@ -33,7 +36,7 @@ export const owner = {
 
 // TODO: troque pelos seus links reais.
 export const contacts = {
-  email: "seu-email@exemplo.com",
+  email: "newthonaraujo19@gmail.com",
   github: "https://github.com/",
   linkedin: "https://www.linkedin.com/",
 };
