@@ -2,12 +2,12 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import type { WindowState } from "../../lib/windowState";
-import RetroWindow, { type RetroWindowVariant } from "./RetroWindow";
+import OsWindow, { type OsWindowVariant } from "./OsWindow";
 import { windowMeta } from "./windowMeta";
 import { useWindowManager } from "./WindowManager";
 
 /**
- * RetroWindow ligada ao gerenciador de janelas: título/ícone vêm do tipo da
+ * OsWindow ligada ao gerenciador de janelas: título/ícone vêm do tipo da
  * janela, e foco, minimizar, maximizar e fechar vão para o estado global.
  */
 export default function ManagedWindow({
@@ -28,7 +28,7 @@ export default function ManagedWindow({
   children: ReactNode;
   width?: number;
   height?: number;
-  variant?: RetroWindowVariant;
+  variant?: OsWindowVariant;
   menu?: ReactNode;
   statusBar?: ReactNode;
   bodyClassName?: string;
@@ -43,13 +43,13 @@ export default function ManagedWindow({
   const step = (win.seq - 1) % 6;
 
   return (
-    <RetroWindow
+    <OsWindow
       title={meta.title}
       icon={meta.icon}
       variant={variant}
       width={width ?? 640}
       {...(height ? { height } : {})}
-      position={{ x: 150 + step * 36 + offset.x, y: 20 + step * 30 + offset.y }}
+      position={{ x: 250 + step * 36 + offset.x, y: 20 + step * 30 + offset.y }}
       focused={manager.activeKey === win.key}
       zIndex={win.z}
       minimized={win.minimized}
@@ -68,6 +68,6 @@ export default function ManagedWindow({
       {...(onKeyDown ? { onKeyDown } : {})}
     >
       {children}
-    </RetroWindow>
+    </OsWindow>
   );
 }

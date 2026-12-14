@@ -3,21 +3,21 @@
 import { useEffect, useState } from "react";
 
 const MONTHS = [
-  "JAN",
-  "FEV",
-  "MAR",
-  "ABR",
-  "MAI",
-  "JUN",
-  "JUL",
-  "AGO",
-  "SET",
-  "OUT",
-  "NOV",
-  "DEZ",
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
 ];
 
-/** Hora e data da bandeja da taskbar. `null` até montar (evita erro de hidratação). */
+/** Hora e data mostradas na barra do topo. `null` até montar (evita erro de hidratação). */
 export function useClock() {
   const [now, setNow] = useState<Date | null>(null);
 

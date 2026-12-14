@@ -1,25 +1,27 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /**
- * Peças pequenas da interface do "Newt OS": botões físicos, barra de
+ * Peças pequenas da interface do "Newt OS": botões, barra de
  * status, tooltip, tabela de propriedades e caixa de grupo.
  */
 
 type ButtonVariant = "default" | "primary";
 
 const BUTTON_BASE =
-  "retro-press inline-flex min-h-10 items-center justify-center gap-2 border-2 border-ink px-4 py-1.5 font-pixel text-sm uppercase tracking-wide shadow-[2px_2px_0_var(--color-navy)] disabled:cursor-not-allowed disabled:border-steel disabled:bg-paper disabled:text-steel disabled:shadow-none";
+  "press inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-5 py-1.5 font-display text-[15px] font-medium disabled:cursor-not-allowed disabled:bg-mist disabled:text-navy/35 disabled:shadow-none disabled:ring-line";
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
-  default: "bg-paper text-ink hover:bg-mist",
-  primary: "bg-royal text-paper hover:bg-navy",
+  default:
+    "bg-paper text-navy ring-1 ring-line hover:bg-sun-soft hover:ring-sun",
+  primary:
+    "bg-royal text-paper shadow-[0_6px_16px_-6px_rgb(52_102_246_/_0.7)] hover:bg-[#2753d8]",
 };
 
 export function buttonClass(variant: ButtonVariant = "default", extra = "") {
   return `${BUTTON_BASE} ${BUTTON_VARIANTS[variant]} ${extra}`;
 }
 
-export function RetroButton({
+export function Button({
   variant = "default",
   className,
   type = "button",
@@ -35,7 +37,7 @@ export function RetroButton({
 }
 
 /** Link com cara de botão. Sem `href`, vira um botão desabilitado ("em breve"). */
-export function RetroLinkButton({
+export function LinkButton({
   href,
   children,
   variant = "default",
@@ -79,12 +81,12 @@ export function StatusBar({ items }: { items: ReactNode[] }) {
   return (
     <div
       role="status"
-      className="flex shrink-0 items-stretch gap-1 border-t-2 border-ink bg-paper p-1 font-mono text-[11px]"
+      className="flex shrink-0 items-center gap-3 border-t border-line bg-mist/60 px-4 py-1.5 font-mono text-[11px] text-navy/60"
     >
       {items.map((item, i) => (
         <span
           key={i}
-          className={`min-w-0 truncate border border-steel px-2 py-0.5 ${
+          className={`min-w-0 truncate ${
             i === items.length - 1 && items.length > 1
               ? "ml-auto shrink-0"
               : "flex-1"
@@ -120,7 +122,7 @@ export function Tooltip({
       {children}
       <span
         aria-hidden
-        className={`retro-tooltip pointer-events-none absolute z-50 border border-ink bg-paper px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap text-ink shadow-[2px_2px_0_var(--color-navy)] ${position}`}
+        className={`tooltip pointer-events-none absolute z-50 rounded-lg bg-navy px-2 py-1 font-mono text-[11px] whitespace-nowrap text-paper shadow-soft ${position}`}
       >
         {label}
       </span>
@@ -138,14 +140,14 @@ export function PropertiesTable({
 }) {
   return (
     <dl
-      className={`grid grid-cols-[minmax(6.5rem,auto)_1fr] border-t border-dashed border-steel text-sm ${className ?? ""}`}
+      className={`grid grid-cols-[minmax(6.5rem,auto)_1fr] text-sm ${className ?? ""}`}
     >
       {rows.map((row) => (
         <div key={row.label} className="contents">
-          <dt className="border-b border-dashed border-steel py-1.5 pr-4 font-mono text-[11px] uppercase tracking-wider text-navy/70">
+          <dt className="border-b border-line py-2 pr-4 text-[13px] text-navy/55">
             {row.label}
           </dt>
-          <dd className="m-0 border-b border-dashed border-steel py-1.5 font-medium">
+          <dd className="m-0 border-b border-line py-2 font-semibold text-ink">
             {row.value}
           </dd>
         </div>
@@ -166,12 +168,12 @@ export function GroupBox({
 }) {
   return (
     <fieldset
-      className={`min-w-0 border-2 border-steel px-4 pt-1 pb-4 ${className ?? ""}`}
+      className={`min-w-0 rounded-2xl bg-mist px-4 pt-3.5 pb-4 ${className ?? ""}`}
     >
-      <legend className="px-1.5 font-pixel text-sm uppercase text-royal">
+      <legend className="float-left mb-2 w-full font-display text-sm font-medium text-royal">
         {label}
       </legend>
-      {children}
+      <div className="clear-both">{children}</div>
     </fieldset>
   );
 }
@@ -179,7 +181,8 @@ export function GroupBox({
 /** Rótulo pequeno de sistema (PROFILE, INFO...). */
 export function SystemLabel({ children }: { children: ReactNode }) {
   return (
-    <p className="font-pixel text-xs uppercase tracking-widest text-royal">
+    <p className="inline-flex items-center gap-1.5 rounded-full bg-sun-soft px-2.5 py-0.5 font-display text-xs font-medium text-navy">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sun-deep" />
       {children}
     </p>
   );

@@ -14,12 +14,12 @@ export type PortfolioSection = {
   windowTitle: string;
   /** Caminho mostrado na barra de endereço / tooltip. */
   path: string;
-  icon: PixelIconName;
+  icon: IconName;
   /** Fala do personagem quando o ícone recebe hover/foco. */
   message: string;
 };
 
-export type PixelIconName =
+export type IconName =
   | "folder"
   | "user"
   | "chip"

@@ -33,8 +33,8 @@ type WindowManagerValue = {
   focus: (key: string) => void;
   minimize: (key: string) => void;
   toggleMaximize: (key: string) => void;
-  /** Clique no botão da taskbar: restaura, foca ou minimiza. */
-  toggleFromTaskbar: (key: string) => void;
+  /** Clique na janela listada na barra do topo: restaura, foca ou minimiza. */
+  toggleFromTopBar: (key: string) => void;
   /** Área útil do desktop (limite do arraste). */
   desktopRef: RefObject<HTMLDivElement | null>;
 };
@@ -80,7 +80,7 @@ export function WindowManagerProvider({
     [],
   );
 
-  const toggleFromTaskbar = useCallback(
+  const toggleFromTopBar = useCallback(
     (key: string) => {
       const win = state.windows.find((item) => item.key === key);
       if (!win) return;
@@ -99,7 +99,7 @@ export function WindowManagerProvider({
       focus,
       minimize,
       toggleMaximize,
-      toggleFromTaskbar,
+      toggleFromTopBar,
       desktopRef,
     }),
     [
@@ -110,7 +110,7 @@ export function WindowManagerProvider({
       focus,
       minimize,
       toggleMaximize,
-      toggleFromTaskbar,
+      toggleFromTopBar,
     ],
   );
 

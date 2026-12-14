@@ -18,7 +18,6 @@ import {
   type RefObject,
 } from "react";
 import type { ProjectImage } from "../../../types/portfolio";
-import PixelIcon from "../../os/PixelIcon";
 import ProjectImageFrame from "../ProjectImageFrame";
 
 /**
@@ -201,7 +200,7 @@ export function ShotWindow({
 
   return (
     <motion.figure
-      className={`group relative m-0 border-2 border-ink bg-paper shadow-[5px_5px_0_var(--color-navy)] ${
+      className={`group relative m-0 overflow-hidden rounded-2xl bg-paper shadow-lift ring-1 ring-navy/8 ${
         canDrag ? "cursor-grab active:cursor-grabbing" : ""
       } ${className ?? ""}`}
       style={{ rotate, x, y }}
@@ -229,18 +228,18 @@ export function ShotWindow({
         window.setTimeout(() => (dragged.current = false), 50);
       }}
     >
-      <figcaption className="flex items-center gap-2 border-b-2 border-ink bg-royal px-2 py-1 font-pixel text-xs text-paper uppercase select-none">
-        <PixelIcon name="image" size={14} />
+      <figcaption className="flex items-center gap-2 border-b border-line px-3 py-2 font-display text-xs font-medium text-navy select-none">
+        <span aria-hidden className="flex gap-1">
+          <span className="h-2.5 w-2.5 rounded-full bg-sun" />
+          <span className="h-2.5 w-2.5 rounded-full bg-sky" />
+          <span className="h-2.5 w-2.5 rounded-full bg-royal" />
+        </span>
         <span className="min-w-0 flex-1 truncate">{image.name}</span>
         {canDrag ? (
-          <span className="hidden font-mono text-[10px] normal-case opacity-0 transition-opacity duration-150 group-hover:opacity-80 sm:inline">
+          <span className="hidden font-mono text-[10px] text-navy/60 opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:inline">
             arraste ✥
           </span>
         ) : null}
-        <span aria-hidden className="flex gap-0.5">
-          <span className="h-2.5 w-2.5 border border-ink bg-paper" />
-          <span className="h-2.5 w-2.5 border border-ink bg-paper" />
-        </span>
       </figcaption>
       <button
         type="button"
@@ -252,10 +251,10 @@ export function ShotWindow({
       >
         <ProjectImageFrame
           image={image}
-          className={`pointer-events-none border-0 ${aspect}`}
+          className={`pointer-events-none rounded-none ${aspect}`}
         />
       </button>
-      <p className="flex justify-between gap-2 border-t-2 border-ink bg-mist px-2 py-0.5 font-mono text-[10px] text-navy select-none">
+      <p className="flex justify-between gap-2 border-t border-line px-3 py-1.5 font-mono text-[10px] text-navy/55 select-none">
         <span>FIG. {String(figureNumber(image)).padStart(2, "0")}</span>
         <span className="truncate">{image.caption ?? image.alt}</span>
       </p>

@@ -4,8 +4,8 @@ import { useState } from "react";
 import { owner } from "../../data/portfolio";
 import type { WindowState } from "../../lib/windowState";
 import ManagedWindow from "../os/ManagedWindow";
-import PixelIcon from "../os/PixelIcon";
-import { RetroButton, StatusBar } from "../os/ui";
+import Icon from "../os/Icon";
+import { Button, StatusBar } from "../os/ui";
 import { useWindowManager } from "../os/WindowManager";
 
 /** CURRICULO.TXT: visualizador de texto simples. */
@@ -23,15 +23,15 @@ export function ResumeApp({ win }: { win: WindowState }) {
           <br />
           {owner.role} · {owner.location}
         </p>
-        <p className="text-navy/70">----------------------------------------</p>
+        <hr className="border-line" />
         <p>
           Resumo profissional temporário. Depois podemos adicionar experiências,
           formação e um arquivo para download.
         </p>
-        <RetroButton disabled>
-          <PixelIcon name="document" size={16} />
+        <Button disabled>
+          <Icon name="document" size={16} />
           Baixar PDF (em breve)
-        </RetroButton>
+        </Button>
       </div>
     </ManagedWindow>
   );
@@ -47,14 +47,14 @@ export function ReadmeNote({ win }: { win: WindowState }) {
       offset={{ x: 380, y: 40 }}
       canMaximize={false}
     >
-      <div className="space-y-3 font-mono text-sm leading-relaxed">
+      <div className="space-y-3 rounded-2xl bg-sun-soft p-4 text-sm leading-relaxed font-semibold text-navy">
         <p>Olá! Este é o meu computador.</p>
         <ul className="space-y-1">
-          <li>▪ Duplo clique (ou Enter) abre um ícone.</li>
-          <li>▪ No celular, um toque já abre.</li>
-          <li>▪ Arraste as janelas pela barra azul.</li>
-          <li>▪ Esc fecha a janela em foco.</li>
-          <li>▪ Os projetos estão na pasta Projetos.</li>
+          <li>· Duplo clique (ou Enter) abre um ícone.</li>
+          <li>· No celular, um toque já abre.</li>
+          <li>· Arraste as janelas pela barra de título.</li>
+          <li>· Esc fecha a janela em foco.</li>
+          <li>· Os projetos estão na pasta Projetos.</li>
         </ul>
         <p className="text-navy/70">— {owner.shortName}</p>
       </div>
@@ -76,11 +76,11 @@ export function ShutdownDialog({ win }: { win: WindowState }) {
       canMaximize={false}
     >
       <div className="flex gap-3" aria-live="polite">
-        <PixelIcon name={confirmed ? "computer" : "info"} size={36} />
+        <Icon name={confirmed ? "computer" : "info"} size={36} />
         <p className="pt-1 leading-snug">
           {confirmed ? (
             <>
-              <span className="font-pixel text-lg text-royal">
+              <span className="font-display text-lg font-medium text-royal">
                 Obrigado pela visita :)
               </span>
               <br />
@@ -93,15 +93,15 @@ export function ShutdownDialog({ win }: { win: WindowState }) {
       </div>
       <div className="mt-5 flex justify-end gap-2">
         {confirmed ? (
-          <RetroButton variant="primary" onClick={() => close(win.key)}>
+          <Button variant="primary" onClick={() => close(win.key)}>
             Religar
-          </RetroButton>
+          </Button>
         ) : (
           <>
-            <RetroButton variant="primary" onClick={() => setConfirmed(true)}>
+            <Button variant="primary" onClick={() => setConfirmed(true)}>
               Sim
-            </RetroButton>
-            <RetroButton onClick={() => close(win.key)}>Cancelar</RetroButton>
+            </Button>
+            <Button onClick={() => close(win.key)}>Cancelar</Button>
           </>
         )}
       </div>

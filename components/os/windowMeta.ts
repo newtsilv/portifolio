@@ -1,21 +1,11 @@
 import { findProject, findSection } from "../../data/portfolio";
 import type { WindowSpec } from "../../lib/windowState";
-import type { PixelIconName } from "../../types/portfolio";
+import type { IconName } from "../../types/portfolio";
 
-/** "Educational Platform" → "EDUCATIONAL_PLATFORM". */
-export function toWindowTitle(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim()
-    .replace(/\s+/g, "_")
-    .toUpperCase();
-}
-
-/** Título e ícone de uma janela (barra de título e taskbar). */
+/** Título e ícone de uma janela (barra de título e barra do topo). */
 export function windowMeta(spec: WindowSpec): {
   title: string;
-  icon: PixelIconName;
+  icon: IconName;
 } {
   switch (spec.kind) {
     case "section": {
@@ -30,7 +20,7 @@ export function windowMeta(spec: WindowSpec): {
       return { title: `Propriedades: ${project?.title ?? ""}`, icon: "info" };
     }
     case "readme":
-      return { title: "LEIA-ME.TXT", icon: "note" };
+      return { title: "Leia-me", icon: "note" };
     case "shutdown":
       return { title: "Desligar", icon: "computer" };
   }

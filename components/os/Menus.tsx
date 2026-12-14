@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
 export type MenuItem =
@@ -15,7 +15,7 @@ export type MenuItem =
   | "separator";
 
 /**
- * Lista de opções de um menu (barra de menus ou menu de contexto).
+ * Lista de opções de um menu (menu Início ou menu de contexto).
  * Setas navegam, Enter seleciona, Esc fecha.
  */
 export function PopupMenu({
@@ -81,14 +81,14 @@ export function PopupMenu({
       aria-label={label}
       onKeyDown={handleKeyDown}
       style={style}
-      className={`z-[1100] min-w-44 border-2 border-ink bg-paper py-1 shadow-[3px_3px_0_var(--color-navy)] ${className ?? ""}`}
+      className={`z-[1100] min-w-44 rounded-2xl bg-paper p-1.5 shadow-lift ring-1 ring-navy/8 ${className ?? ""}`}
     >
       {items.map((item, i) =>
         item === "separator" ? (
           <li
             key={i}
             role="separator"
-            className="mx-2 my-1 border-t border-steel"
+            className="mx-2 my-1.5 border-t border-line"
           />
         ) : (
           <li key={item.label} role="none">
@@ -101,11 +101,14 @@ export function PopupMenu({
                 onClose();
                 item.onSelect();
               }}
-              className="flex min-h-9 w-full items-center gap-2 px-3 text-left font-pixel text-sm text-ink hover:bg-royal hover:text-paper focus-visible:bg-royal focus-visible:text-paper focus-visible:outline-none disabled:text-steel disabled:hover:bg-transparent"
+              className="flex min-h-9 w-full items-center gap-2 rounded-xl px-3 text-left text-[15px] font-semibold text-navy transition-colors duration-100 hover:bg-sky hover:text-royal focus-visible:bg-sky focus-visible:text-royal focus-visible:outline-none disabled:text-navy/30 disabled:hover:bg-transparent"
             >
-              <span aria-hidden className="w-3">
-                {item.checked ? "•" : ""}
-              </span>
+              {item.checked !== undefined ? (
+                <span
+                  aria-hidden
+                  className={`h-2 w-2 rounded-full ${item.checked ? "bg-sun-deep" : "bg-line"}`}
+                />
+              ) : null}
               <span className="flex-1">{item.label}</span>
               {item.hint ? (
                 <span className="font-mono text-[10px] opacity-60">
@@ -117,45 +120,6 @@ export function PopupMenu({
         ),
       )}
     </ul>
-  );
-}
-
-/** Barra de menus (File / Edit / View) de uma janela. */
-export function MenuBar({
-  menus,
-}: {
-  menus: { label: string; items: MenuItem[] }[];
-}) {
-  const [open, setOpen] = useState<string | null>(null);
-
-  return (
-    <div className="flex shrink-0 items-center gap-0.5 border-b-2 border-ink bg-paper px-1 py-0.5">
-      {menus.map((menu) => (
-        <div key={menu.label} className="relative">
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={open === menu.label}
-            onClick={() =>
-              setOpen((current) => (current === menu.label ? null : menu.label))
-            }
-            className={`min-h-8 px-2.5 font-pixel text-sm ${
-              open === menu.label ? "bg-royal text-paper" : "hover:bg-mist"
-            }`}
-          >
-            {menu.label}
-          </button>
-          {open === menu.label ? (
-            <PopupMenu
-              label={menu.label}
-              items={menu.items}
-              onClose={() => setOpen(null)}
-              className="absolute top-full left-0 mt-0.5"
-            />
-          ) : null}
-        </div>
-      ))}
-    </div>
   );
 }
 

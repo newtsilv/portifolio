@@ -12,11 +12,12 @@ type CharacterGuideProps = {
 const LETTER_DELAY = 0.018;
 
 const bubble: Variants = {
-  hidden: { scale: 0, rotate: 8, opacity: 0 },
+  hidden: { scale: 0.4, rotate: 6, opacity: 0, y: 10 },
   show: {
     scale: 1,
-    rotate: -1,
+    rotate: 0,
     opacity: 1,
+    y: 0,
     transition: {
       type: "spring",
       stiffness: 520,
@@ -60,7 +61,7 @@ export default function CharacterGuide({ message }: CharacterGuideProps) {
             <motion.div
               key={message}
               aria-hidden
-              className="relative max-w-56 origin-bottom-right border-2 border-ink bg-paper text-sm leading-snug font-medium shadow-[4px_4px_0_var(--color-navy)] md:max-w-64 md:text-base"
+              className="relative max-w-56 origin-bottom-right rounded-3xl rounded-br-md bg-paper text-sm leading-snug font-semibold text-navy shadow-lift ring-1 ring-navy/5 md:max-w-64 md:text-base"
               variants={bubble}
               initial="hidden"
               animate="show"
@@ -68,11 +69,11 @@ export default function CharacterGuide({ message }: CharacterGuideProps) {
             >
               <motion.span
                 variants={letter}
-                className="flex items-center justify-between gap-4 border-b-2 border-ink bg-royal px-2 py-0.5 font-pixel text-xs text-paper uppercase"
+                className="absolute -top-3 left-4 rounded-full bg-sun px-2.5 py-0.5 font-display text-xs font-medium text-navy shadow-soft"
               >
-                newt.exe diz
+                newt diz
               </motion.span>
-              <span className="block px-3 pt-1.5 pb-2.5">
+              <span className="block px-4 pt-4 pb-3">
                 {message.split("").map((char, i) => (
                   <motion.span key={i} variants={letter}>
                     {char}
@@ -99,18 +100,10 @@ function SpeechTail() {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 28 22"
-      className="absolute -right-[26px] bottom-3 hidden h-[22px] w-7 drop-shadow-[3px_3px_0_var(--color-navy)] md:block"
+      viewBox="0 0 20 16"
+      className="absolute -right-3.5 bottom-0 hidden h-4 w-5 md:block"
     >
-      <path
-        d="M0 2 L26 18 L0 16"
-        fill="var(--color-paper)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      />
-      {/* Cobre a borda do balão onde o rabinho encosta. */}
-      <rect x="-1" y="3.6" width="4" height="11.5" fill="var(--color-paper)" />
+      <path d="M0 0 Q4 12 20 16 Q6 16 0 10 Z" fill="var(--color-paper)" />
     </svg>
   );
 }

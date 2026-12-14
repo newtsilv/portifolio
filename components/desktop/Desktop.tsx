@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   defaultGuideMessage,
   findProject,
@@ -9,14 +9,15 @@ import {
   owner,
   portfolioSections,
 } from "../../data/portfolio";
+import { useIconGrid } from "../../lib/useIconGrid";
 import type { WindowSpec, WindowState } from "../../lib/windowState";
 import AboutApp from "../apps/AboutApp";
 import ContactApp from "../apps/ContactApp";
 import SkillsApp from "../apps/SkillsApp";
 import { ReadmeNote, ResumeApp, ShutdownDialog } from "../apps/SystemApps";
 import CharacterGuide from "../character/CharacterGuide";
-import PixelIcon from "../os/PixelIcon";
-import Taskbar from "../os/Taskbar";
+import Icon from "../os/Icon";
+import TopBar from "../os/TopBar";
 import { useWindowManager, WindowManagerProvider } from "../os/WindowManager";
 import ProjectExplorer from "../projects/ProjectExplorer";
 import ProjectProperties from "../projects/ProjectProperties";
@@ -24,7 +25,7 @@ import DesktopIcon from "./DesktopIcon";
 import FolderIcon from "./FolderIcon";
 
 /**
- * A área de trabalho inteira: ícones, janelas, personagem e taskbar.
+ * A área de trabalho inteira: ícones, janelas, personagem e barra do topo.
  * `initialWindows` permite abrir o desktop já com janelas (ex.: a rota
  * /projetos/[id] abre a pasta Projetos e o programa do projeto).
  */
@@ -41,6 +42,15 @@ export default function Desktop({
 }
 
 const README_ID = "readme";
+
+type DesktopItem = {
+  id: string;
+  label: string;
+  /** Tooltip (caminho do "arquivo"). */
+  hint: string;
+  icon: ReactNode;
+  open: () => void;
+};
 
 function DesktopScreen() {
   const { windows, activeKey, open, close, desktopRef } = useWindowManager();
@@ -77,6 +87,36 @@ function DesktopScreen() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [activeKey, close]);
 
+  /** Ícones da área de trabalho, na ordem padrão (coluna a coluna). */
+  const icons: DesktopItem[] = [
+    ...portfolioSections.map((section) => ({
+      id: section.id,
+      label: section.title,
+      hint: section.path,
+      icon:
+        section.id === "projects" ? (
+          <FolderIcon />
+        ) : (
+          <Icon name={section.icon} size={46} />
+        ),
+      open: () => openSection(section.id),
+    })),
+    {
+      id: README_ID,
+      label: "Leia-me.txt",
+      hint: "C:\\Users\\newt\\Desktop\\leia-me.txt",
+      icon: <Icon name="note" size={46} />,
+      open: () => {
+        setSelected(README_ID);
+        open({ kind: "readme" });
+      },
+    },
+  ];
+  const grid = useIconGrid(
+    icons.map((item) => item.id),
+    desktopRef,
+  );
+
   const guideSection = findSection(hovered ?? lastOpened);
   const guideMessage =
     hovered === README_ID
@@ -91,7 +131,7 @@ function DesktopScreen() {
 
       <div
         ref={desktopRef}
-        className="absolute inset-x-0 top-0 bottom-[var(--taskbar-h)]"
+        className="absolute inset-x-0 top-[var(--bar-h)] bottom-0"
         onPointerDown={(event) => {
           if (event.target === event.currentTarget) setSelected(null);
         }}
@@ -99,53 +139,68 @@ function DesktopScreen() {
         {/* Marca d'água do papel de parede. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute bottom-4 left-4 select-none md:bottom-8 md:left-8"
+          className="pointer-events-none absolute bottom-4 left-5 select-none md:bottom-8 md:left-10"
         >
-          <p className="font-pixel text-5xl leading-none text-royal/15 md:text-8xl">
-            {owner.shortName.toUpperCase()} OS
+          <p className="font-display text-6xl leading-none font-semibold tracking-tight text-royal/12 md:text-9xl">
+            {owner.shortName.toLowerCase()}
+            <span className="text-sun/70">.</span>
           </p>
-          <p className="mt-2 font-mono text-xs text-navy/60 md:text-sm">
+          <p className="mt-2 font-display text-sm text-navy/50 md:text-base">
             {owner.name} · {owner.role}
           </p>
         </div>
 
-        <nav aria-label="Área de trabalho" className="relative z-[1]">
-          <ul className="grid grid-cols-3 justify-items-center gap-y-3 px-2 pt-4 sm:grid-cols-4 lg:w-max lg:grid-flow-col lg:grid-cols-none lg:grid-rows-5 lg:justify-items-start lg:gap-x-2 lg:gap-y-1 lg:px-3 lg:pt-3">
-            {portfolioSections.map((section) => (
-              <li key={section.id}>
+        <nav
+          aria-label="Área de trabalho"
+          className={`${grid.enabled ? "absolute inset-0 z-[1]" : "relative z-[1]"} ${
+            // Sem dica de caminho enquanto arrasta um ícone.
+            grid.target ? "[&_.tooltip]:hidden" : ""
+          }`}
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) setSelected(null);
+          }}
+        >
+          {/* Enquanto arrasta: os lugares da grade e onde o ícone vai cair. */}
+          {grid.slots.map((slot) => (
+            <span
+              key={`${slot.left}:${slot.top}`}
+              aria-hidden
+              className="pointer-events-none absolute h-[104px] w-[96px] rounded-2xl border border-dashed border-royal/15"
+              style={{ left: slot.left, top: slot.top }}
+            />
+          ))}
+          {grid.target ? (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute h-[104px] w-[96px] rounded-2xl border-2 border-royal/40 bg-royal/8 transition-[left,top] duration-100 ease-out"
+              style={{ left: grid.target.left, top: grid.target.top }}
+            />
+          ) : null}
+
+          <ul
+            className={
+              grid.enabled
+                ? "contents"
+                : "grid grid-cols-3 justify-items-center gap-y-4 px-2 pt-6 sm:grid-cols-4"
+            }
+          >
+            {icons.map((item) => (
+              <li key={item.id} className={grid.enabled ? "contents" : ""}>
                 <DesktopIcon
-                  label={section.title}
-                  hint={section.path}
-                  icon={
-                    section.id === "projects" ? (
-                      <FolderIcon />
-                    ) : (
-                      <PixelIcon name={section.icon} size={48} />
-                    )
-                  }
-                  selected={selected === section.id}
-                  onSelect={() => setSelected(section.id)}
-                  onOpen={() => openSection(section.id)}
-                  onHighlight={(active) =>
-                    setHovered(active ? section.id : null)
-                  }
+                  label={item.label}
+                  hint={item.hint}
+                  icon={item.icon}
+                  selected={selected === item.id}
+                  onSelect={() => setSelected(item.id)}
+                  onOpen={item.open}
+                  onHighlight={(active) => setHovered(active ? item.id : null)}
+                  position={grid.positionOf(item.id)}
+                  onDragMove={(point) => grid.onDragMove(item.id, point)}
+                  onDrop={(point) => grid.onDrop(item.id, point)}
+                  dragBounds={grid.bounds}
                 />
               </li>
             ))}
-            <li>
-              <DesktopIcon
-                label="Leia-me.txt"
-                hint="C:\Users\newt\Desktop\leia-me.txt"
-                icon={<PixelIcon name="note" size={48} />}
-                selected={selected === README_ID}
-                onSelect={() => setSelected(README_ID)}
-                onOpen={() => {
-                  setSelected(README_ID);
-                  open({ kind: "readme" });
-                }}
-                onHighlight={(active) => setHovered(active ? README_ID : null)}
-              />
-            </li>
           </ul>
         </nav>
 
@@ -158,7 +213,7 @@ function DesktopScreen() {
         </AnimatePresence>
       </div>
 
-      <Taskbar />
+      <TopBar />
     </div>
   );
 }

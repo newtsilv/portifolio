@@ -186,7 +186,7 @@ export default function Personagem({
         ref={canvasRef}
         aria-label="Personagem 3D"
         data-ready={isReady}
-        className="personagem-canvas -m-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] drop-shadow-[7px_10px_0_rgb(15_42_95_/_0.22)]"
+        className="personagem-canvas -m-10 h-[calc(100%+5rem)] w-[calc(100%+5rem)] drop-shadow-[0_18px_16px_rgb(29_44_102_/_0.18)]"
       />
       <ZeroLoader
         className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${

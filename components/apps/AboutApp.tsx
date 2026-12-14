@@ -14,20 +14,18 @@ export default function AboutApp({ win }: { win: WindowState }) {
       win={win}
       width={720}
       statusBar={
-        <StatusBar
-          items={[`user: ${owner.shortName.toLowerCase()}`, owner.status]}
-        />
+        <StatusBar items={[`user: ${owner.shortName.toLowerCase()}`]} />
       }
     >
       <div className="grid gap-5 sm:grid-cols-[200px_1fr]">
         {/* Retrato desenhado com zeros (passe o mouse para espalhar). */}
-        <figure className="m-0 self-start border-2 border-ink bg-paper">
+        <figure className="m-0 self-start overflow-hidden rounded-3xl bg-sun-soft ring-1 ring-sun/40">
           <ZeroPortrait
             src="/assets/about/sobre-mim-zeros.png"
             alt="Ilustração de Newton sorrindo e segurando uma carta de baralho, desenhada com o caractere zero"
             maxSize={196}
           />
-          <figcaption className="border-t-2 border-ink bg-mist px-2 py-1 font-mono text-[11px]">
+          <figcaption className="px-3 pb-2 text-center font-display text-xs text-navy/60">
             profile.png
           </figcaption>
         </figure>
@@ -39,12 +37,12 @@ export default function AboutApp({ win }: { win: WindowState }) {
               <span aria-hidden>&gt; </span>
               <TypeLine text={`whoami — ${owner.role.toLowerCase()}`} />
             </p>
-            <h3 className="mt-1 font-pixel text-2xl leading-tight text-navy md:text-3xl">
+            <h3 className="mt-1 font-display text-2xl leading-tight font-semibold text-navy md:text-3xl">
               {owner.name}
             </h3>
           </div>
 
-          <div className="space-y-2 leading-relaxed">
+          <div className="space-y-2 leading-relaxed text-ink/80">
             {owner.bio.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
@@ -58,7 +56,6 @@ export default function AboutApp({ win }: { win: WindowState }) {
                 { label: "Nome", value: owner.name },
                 { label: "Cargo", value: owner.role },
                 { label: "Local", value: owner.location },
-                { label: "Status", value: owner.status },
               ]}
             />
           </div>
@@ -80,9 +77,10 @@ export default function AboutApp({ win }: { win: WindowState }) {
           <ul className="space-y-1 text-sm">
             {owner.interests.map((item) => (
               <li key={item} className="flex gap-2">
-                <span aria-hidden className="text-royal">
-                  ▪
-                </span>
+                <span
+                  aria-hidden
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sun-deep"
+                />
                 {item}
               </li>
             ))}

@@ -11,7 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import PixelIcon from "../os/PixelIcon";
+import Icon from "../os/Icon";
 
 type TransitionOrigin = { x: number; y: number };
 
@@ -41,16 +41,13 @@ function pathOf(href: string) {
   return new URL(href, window.location.href).pathname;
 }
 
-/** Easing em degraus: a animação "anda" em quadros, como em PC antigo. */
-function steps(count: number) {
-  return (t: number) => Math.min(1, Math.ceil(t * count) / count);
-}
+const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 
 /**
- * Transição entre telas, no estilo "zoom de janela" dos sistemas antigos:
- * uma janela cresce em degraus a partir do clique até cobrir a tela, mostra
- * "Abrindo…" com barra de progresso, a rota troca por baixo e a janela se
- * fecha em degraus. Fica no layout raiz, então sobrevive à troca de rota.
+ * Transição entre telas: um círculo azul cresce a partir do clique até
+ * cobrir a tela, mostra "Abrindo…" com barra de progresso, a rota troca por
+ * baixo e o círculo se recolhe. Fica no layout raiz, então sobrevive à
+ * troca de rota.
  */
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -113,13 +110,16 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timeout);
   }, [phase]);
 
-  // Retângulo inicial (um "ícone" em volta do clique) em coordenadas de inset.
+  // Círculo que nasce no clique e cresce até cobrir a tela inteira.
   const vw = typeof window === "undefined" ? 0 : window.innerWidth;
   const vh = typeof window === "undefined" ? 0 : window.innerHeight;
-  const from = `inset(${Math.max(origin.y - 24, 0)}px ${Math.max(vw - origin.x - 24, 0)}px ${Math.max(vh - origin.y - 24, 0)}px ${Math.max(origin.x - 24, 0)}px)`;
-  const full = "inset(0px 0px 0px 0px)";
-  // Fecha como TV antiga: vira uma linha no meio e some.
-  const closed = "inset(50% 0px 50% 0px)";
+  const radius = Math.hypot(
+    Math.max(origin.x, vw - origin.x),
+    Math.max(origin.y, vh - origin.y),
+  );
+  const at = `at ${origin.x}px ${origin.y}px`;
+  const from = `circle(0px ${at})`;
+  const full = `circle(${radius}px ${at})`;
 
   return (
     <PageTransitionContext.Provider value={{ navigate }}>
@@ -129,17 +129,18 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         <motion.div
           key="page-transition"
           aria-hidden
-          className="page-transition fixed inset-0 z-9000 flex flex-col border-2 border-ink bg-navy text-paper"
+          className="fixed inset-0 z-9000 grid place-items-center bg-royal text-paper"
           initial={{ clipPath: from }}
           animate={
             phase === "revealing"
               ? {
-                  clipPath: closed,
-                  transition: { duration: REVEAL_DURATION, ease: steps(5) },
+                  clipPath: from,
+                  opacity: 0.6,
+                  transition: { duration: REVEAL_DURATION, ease: EASE_IN_OUT },
                 }
               : {
                   clipPath: full,
-                  transition: { duration: COVER_DURATION, ease: steps(7) },
+                  transition: { duration: COVER_DURATION, ease: EASE_IN_OUT },
                 }
           }
           onAnimationComplete={() => {
@@ -150,28 +151,27 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
             }
           }}
         >
-          {/* A cortina é ela mesma uma janela abrindo em tela cheia. */}
-          <p className="flex shrink-0 items-center gap-2 border-b-2 border-ink bg-royal px-3 py-1.5 font-pixel text-sm uppercase">
-            <PixelIcon name="app" size={16} />
-            {label ? `${label.replace(/\s+/g, "_")}.exe` : "Newt OS"}
-          </p>
-          <div className="grid flex-1 place-items-center">
-            <div className="w-[min(22rem,calc(100vw-2rem))] border-2 border-ink bg-paper text-ink shadow-[5px_5px_0_var(--color-ink)]">
-              <p className="flex items-center gap-2 border-b-2 border-ink bg-mist px-2 py-1 font-pixel text-xs text-navy uppercase">
-                <PixelIcon name="computer" size={14} />
-                Newt OS
-              </p>
-              <div className="p-4">
-                <p className="font-pixel text-sm uppercase">
-                  {phase === "revealing" ? "Pronto" : "Abrindo"}
-                  <span className="page-transition-dots" />
-                </p>
-                <div className="mt-2 h-5 border-2 border-ink p-0.5">
-                  <div className="retro-progress h-full" />
-                </div>
-              </div>
-            </div>
-          </div>
+          <motion.div
+            className="flex w-[min(20rem,calc(100vw-3rem))] flex-col items-center text-center"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: phase === "revealing" ? 0 : 1, y: 0 }}
+            transition={{
+              duration: 0.25,
+              delay: phase === "revealing" ? 0 : 0.15,
+            }}
+          >
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-paper shadow-lift">
+              <Icon name="app" size={30} />
+            </span>
+            <p className="mt-4 font-display text-2xl font-medium">
+              {label || "Newt OS"}
+            </p>
+            <p className="mt-1 text-sm text-paper/70">
+              {phase === "revealing" ? "Pronto" : "Abrindo"}
+              <span className="page-transition-dots" />
+            </p>
+            <div className="progress-bar mt-4 h-1.5 w-40 bg-paper/20" />
+          </motion.div>
         </motion.div>
       ) : null}
     </PageTransitionContext.Provider>

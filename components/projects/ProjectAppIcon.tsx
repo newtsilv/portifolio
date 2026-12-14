@@ -9,16 +9,28 @@ import type { PortfolioProject, ProjectIcon } from "../../types/portfolio";
 
 const ICON_COLORS: Record<
   ProjectIcon["color"],
-  { bar: string; glyph: string }
+  { bg: string; glyph: string; accent: string }
 > = {
-  royal: { bar: "var(--color-royal)", glyph: "var(--color-royal)" },
-  navy: { bar: "var(--color-navy)", glyph: "var(--color-navy)" },
-  sky: { bar: "var(--color-sky)", glyph: "var(--color-navy)" },
+  royal: {
+    bg: "var(--color-royal)",
+    glyph: "var(--color-paper)",
+    accent: "var(--color-sun)",
+  },
+  navy: {
+    bg: "var(--color-sun)",
+    glyph: "var(--color-navy)",
+    accent: "var(--color-royal)",
+  },
+  sky: {
+    bg: "var(--color-sky)",
+    glyph: "var(--color-royal)",
+    accent: "var(--color-sun)",
+  },
 };
 
 /**
  * Ícone do "programa". Usa a imagem própria do projeto quando existir;
- * senão desenha um ícone placeholder de software antigo com as iniciais.
+ * senão desenha um ícone arredondado com as iniciais.
  */
 export function ProjectIconGraphic({
   icon,
@@ -34,7 +46,7 @@ export function ProjectIconGraphic({
         alt=""
         width={size}
         height={size}
-        className="pixelated"
+        className="rounded-[22%]"
         draggable={false}
       />
     );
@@ -42,32 +54,17 @@ export function ProjectIconGraphic({
 
   const colors = ICON_COLORS[icon.color];
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      shapeRendering="crispEdges"
-    >
-      <rect
-        x="2"
-        y="2"
-        width="21"
-        height="21"
-        fill="var(--color-navy)"
-        opacity="0.35"
-      />
-      <rect x="1" y="1" width="21" height="21" fill="var(--color-ink)" />
-      <rect x="2" y="2" width="19" height="4" fill={colors.bar} />
-      <rect x="17" y="3" width="3" height="2" fill="var(--color-paper)" />
-      <rect x="2" y="7" width="19" height="14" fill="var(--color-paper)" />
+    <svg aria-hidden viewBox="0 0 24 24" width={size} height={size}>
+      <rect x="1" y="1" width="22" height="22" rx="6.5" fill={colors.bg} />
+      <circle cx="18.2" cy="5.8" r="2" fill={colors.accent} />
       <text
-        x="11.5"
-        y="17.6"
+        x="12"
+        y="16"
         textAnchor="middle"
-        fontSize="8.5"
+        fontSize="9"
+        fontWeight="600"
         fill={colors.glyph}
-        style={{ fontFamily: "var(--font-pixel)" }}
+        style={{ fontFamily: "var(--font-display)" }}
       >
         {icon.glyph}
       </text>
@@ -107,25 +104,19 @@ export default function ProjectAppIcon({
       onContextMenu={onContextMenu}
       aria-pressed={selected}
       aria-label={`${project.title}, ${project.type}. Duplo clique ou Enter para abrir.`}
-      className="group flex w-full flex-col items-center gap-2 p-2 text-center"
+      className="group flex w-full flex-col items-center gap-2 rounded-2xl p-3 text-center transition-colors duration-150 hover:bg-navy/4 aria-pressed:bg-royal/8"
     >
-      <span
-        className={`transition-transform duration-150 group-hover:-translate-y-0.5 ${
-          selected ? "[filter:drop-shadow(2px_2px_0_var(--color-sky))]" : ""
-        }`}
-      >
-        <ProjectIconGraphic icon={project.icon} />
+      <span className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:-translate-y-1 group-hover:rotate-[-4deg] group-active:scale-95">
+        <ProjectIconGraphic icon={project.icon} size={56} />
       </span>
       <span
-        className={`px-1 font-pixel text-sm leading-tight ${
-          selected ? "bg-royal text-paper" : "text-ink group-hover:bg-mist"
+        className={`rounded-full px-2 font-display text-[15px] leading-tight font-medium ${
+          selected ? "bg-royal text-paper" : "text-navy"
         }`}
       >
         {project.title}
       </span>
-      <span className="font-mono text-[10px] text-navy/60 uppercase">
-        {project.type}
-      </span>
+      <span className="text-xs text-navy/50">{project.type}</span>
     </button>
   );
 }

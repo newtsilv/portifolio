@@ -16,14 +16,14 @@ import {
   type RefObject,
 } from "react";
 import { FREE_WINDOWS_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
-import type { PixelIconName } from "../../types/portfolio";
-import PixelIcon from "./PixelIcon";
+import type { IconName } from "../../types/portfolio";
+import Icon from "./Icon";
 
-export type RetroWindowVariant = "default" | "tool" | "dialog";
+export type OsWindowVariant = "default" | "tool" | "dialog";
 
-export type RetroWindowProps = {
+export type OsWindowProps = {
   title: string;
-  icon: PixelIconName;
+  icon: IconName;
   children: ReactNode;
   /** Linha logo abaixo da barra de título (menus, abas...). */
   menu?: ReactNode;
@@ -35,7 +35,7 @@ export type RetroWindowProps = {
   height?: number;
   /** Posição inicial no desktop (>= 1024px). */
   position?: { x: number; y: number };
-  variant?: RetroWindowVariant;
+  variant?: OsWindowVariant;
   focused?: boolean;
   zIndex?: number;
   minimized?: boolean;
@@ -57,11 +57,11 @@ export type RetroWindowProps = {
  * Janela do "Newt OS".
  *
  * O layout responsivo fica todo no CSS (sem pulo na hidratação):
- * - celular: ocupa a tela acima da taskbar, sem arraste;
+ * - celular: ocupa a tela abaixo da barra do topo, sem arraste;
  * - tablet: centralizada, sem arraste;
  * - desktop: posicionada, arrastável pela barra de título.
  */
-export default function RetroWindow({
+export default function OsWindow({
   title,
   icon,
   children,
@@ -84,7 +84,7 @@ export default function RetroWindow({
   autoFocus = false,
   onKeyDown,
   bodyClassName,
-}: RetroWindowProps) {
+}: OsWindowProps) {
   const titleId = useId();
   const ref = useRef<HTMLElement>(null);
   const isFree = useMediaQuery(FREE_WINDOWS_QUERY);
@@ -135,20 +135,21 @@ export default function RetroWindow({
       aria-modal={false}
       aria-labelledby={titleId}
       tabIndex={-1}
-      className={`fixed flex flex-col overflow-hidden border-2 border-ink bg-paper focus-visible:outline-none ${layoutClass(
+      className={`group/window fixed flex flex-col overflow-hidden bg-paper ring-1 ring-navy/8 transition-shadow duration-300 focus-visible:outline-none ${layoutClass(
         variant,
         maximized,
         Boolean(height),
-      )} ${
-        focused
-          ? "shadow-[5px_5px_0_var(--color-navy)]"
-          : "shadow-[3px_3px_0_var(--color-steel)]"
-      } ${minimized ? "hidden" : ""}`}
+      )} ${focused ? "shadow-lift" : "shadow-soft"} ${minimized ? "hidden" : ""}`}
       style={style}
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
-      transition={{ duration: 0.14, ease: "easeOut" }}
+      initial={{ opacity: 0, scale: 0.94, y: 14 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{
+        opacity: 0,
+        scale: 0.96,
+        y: 8,
+        transition: { duration: 0.14, ease: "easeIn" },
+      }}
+      transition={{ type: "spring", stiffness: 420, damping: 30 }}
       drag={canDrag}
       dragControls={dragControls}
       dragListener={false}
@@ -160,21 +161,27 @@ export default function RetroWindow({
       onKeyDown={onKeyDown}
     >
       <header
-        className={`flex shrink-0 touch-none items-center gap-2 border-b-2 border-ink py-1 pr-1 pl-2 select-none ${
-          focused ? "bg-royal text-paper" : "bg-steel text-navy"
-        } ${canDrag ? "cursor-move" : ""}`}
+        className={`flex shrink-0 touch-none items-center gap-2.5 border-b border-line py-2 pr-2 pl-3.5 select-none ${
+          canDrag ? "cursor-grab active:cursor-grabbing" : ""
+        }`}
         onPointerDown={handleTitlePointerDown}
         onDoubleClick={onMaximize}
       >
-        <PixelIcon name={icon} size={18} />
+        <Icon
+          name={icon}
+          size={20}
+          className={`transition-opacity duration-200 ${focused ? "" : "opacity-50"}`}
+        />
         <h2
           id={titleId}
-          className="min-w-0 flex-1 truncate font-pixel text-sm leading-none uppercase tracking-wide"
+          className={`min-w-0 flex-1 truncate font-display text-[15px] leading-none font-medium transition-colors duration-200 ${
+            focused ? "text-navy" : "text-navy/45"
+          }`}
         >
           {title}
         </h2>
         <div
-          className="flex gap-1"
+          className="flex items-center gap-1.5"
           onPointerDown={(event) => event.stopPropagation()}
         >
           {onMinimize ? (
@@ -205,7 +212,7 @@ export default function RetroWindow({
       {menu}
 
       <div
-        className={`min-h-0 flex-1 overflow-auto ${bodyClassName ?? "p-4 md:p-5"}`}
+        className={`min-h-0 flex-1 overflow-auto ${bodyClassName ?? "p-5 md:p-6"}`}
       >
         {children}
       </div>
@@ -217,23 +224,24 @@ export default function RetroWindow({
 
 /** Classes de posição/tamanho por variante e estado (ver comentário acima). */
 function layoutClass(
-  variant: RetroWindowVariant,
+  variant: OsWindowVariant,
   maximized: boolean,
   fixedHeight: boolean,
 ) {
   if (variant === "dialog") {
-    return "top-1/2 left-1/2 w-[min(var(--w),calc(100vw-2rem))] max-h-[calc(100dvh-var(--taskbar-h)-2rem)] -translate-x-1/2 -translate-y-1/2";
+    return "rounded-3xl top-[calc(50%+var(--bar-h)/2)] left-1/2 w-[min(var(--w),calc(100vw-2rem))] max-h-[calc(100dvh-var(--bar-h)-2rem)] -translate-x-1/2 -translate-y-1/2";
   }
 
-  const mobile = "inset-x-0 top-0 bottom-[var(--taskbar-h)]";
+  const mobile =
+    "inset-x-2 top-[calc(var(--bar-h)+0.5rem)] bottom-2 rounded-3xl md:rounded-2xl";
 
   if (maximized) {
-    return `${mobile} md:left-0 md:right-0 md:top-0 md:bottom-[var(--taskbar-h)]`;
+    return `${mobile} md:left-3 md:right-3 md:top-[calc(var(--bar-h)+0.75rem)] md:bottom-3`;
   }
 
   const tablet =
-    "md:inset-auto md:top-[5vh] md:left-1/2 md:w-[min(var(--w),calc(100vw-3rem))] md:-translate-x-1/2 md:max-h-[calc(100dvh-var(--taskbar-h)-8vh)]";
-  const desktop = `lg:top-[var(--y)] lg:left-[var(--x)] lg:w-[min(var(--w),calc(100vw-var(--x)-1.5rem))] lg:translate-x-0 lg:max-h-[calc(100dvh-var(--taskbar-h)-var(--y)-1rem)] ${
+    "md:inset-auto md:top-[calc(var(--bar-h)+4vh)] md:left-1/2 md:w-[min(var(--w),calc(100vw-3rem))] md:-translate-x-1/2 md:max-h-[calc(100dvh-var(--bar-h)-8vh)]";
+  const desktop = `lg:top-[calc(var(--bar-h)+var(--y))] lg:left-[var(--x)] lg:w-[min(var(--w),calc(100vw-var(--x)-1.5rem))] lg:translate-x-0 lg:max-h-[calc(100dvh-var(--bar-h)-var(--y)-1.5rem)] ${
     fixedHeight ? "lg:h-[var(--h)]" : ""
   }`;
 
@@ -243,17 +251,18 @@ function layoutClass(
 type Glyph = "minimize" | "maximize" | "restore" | "close";
 
 const GLYPHS: Record<Glyph, ReactNode> = {
-  minimize: <rect x="3" y="9" width="6" height="2" />,
-  maximize: <path d="M2 2h8v8H2z M3 4v5h6V4z" fillRule="evenodd" />,
-  restore: (
-    <path
-      d="M4 1h7v7H9v3H1V4h3z M5 3v1h4v3h1V3z M2 6v4h6V6z"
-      fillRule="evenodd"
-    />
-  ),
-  close: (
-    <path d="M2 2h2v1h1v1h2V3h1V2h2v2H9v1H8v2h1v1h1v2H8V9H7V8H5v1H4v1H2V8h1V7h1V5H3V4H2z" />
-  ),
+  minimize: <path d="M3.5 6h5" />,
+  maximize: <path d="M3.5 3.5h5v5h-5z" />,
+  restore: <path d="M3 5h4v4H3zM5 5V3h4v4H7" />,
+  close: <path d="m3.5 3.5 5 5m0-5-5 5" />,
+};
+
+/** Cor de cada botão: amarelo, azul claro e azul. */
+const TONES: Record<Glyph, string> = {
+  minimize: "bg-sun text-navy",
+  maximize: "bg-sky text-royal",
+  restore: "bg-sky text-royal",
+  close: "bg-royal text-paper",
 };
 
 function TitleButton({
@@ -274,16 +283,17 @@ function TitleButton({
       title={label}
       onClick={onClick}
       onDoubleClick={(event) => event.stopPropagation()}
-      className={`retro-press grid h-8 w-8 place-items-center border-2 border-ink bg-paper text-ink shadow-[1px_1px_0_var(--color-navy)] hover:bg-mist md:h-6 md:w-6 ${
-        glyph === "close" ? "hover:bg-sky" : ""
-      } ${className ?? ""}`}
+      className={`press grid h-7 w-7 place-items-center rounded-full ${TONES[glyph]} hover:brightness-105 md:h-[18px] md:w-[18px] ${className ?? ""}`}
     >
       <svg
         aria-hidden
         viewBox="0 0 12 12"
-        className="h-3 w-3"
-        fill="currentColor"
-        shapeRendering="crispEdges"
+        className="h-3 w-3 transition-opacity duration-150 md:h-2.5 md:w-2.5 md:opacity-0 md:group-hover/window:opacity-100 md:group-focus-within/window:opacity-100"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
         {GLYPHS[glyph]}
       </svg>

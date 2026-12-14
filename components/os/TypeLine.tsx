@@ -38,7 +38,7 @@ export default function TypeLine({
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span aria-hidden className="retro-caret">
+      <span aria-hidden className="typing-caret">
         {text.slice(0, count)}
       </span>
     </>

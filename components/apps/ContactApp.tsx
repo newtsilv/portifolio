@@ -4,8 +4,8 @@ import { useState } from "react";
 import { contacts } from "../../data/portfolio";
 import type { WindowState } from "../../lib/windowState";
 import ManagedWindow from "../os/ManagedWindow";
-import PixelIcon from "../os/PixelIcon";
-import { RetroButton, RetroLinkButton, StatusBar, SystemLabel } from "../os/ui";
+import Icon from "../os/Icon";
+import { Button, LinkButton, StatusBar, SystemLabel } from "../os/ui";
 
 /** Cartão de contato com cara de catálogo de endereços. */
 export default function ContactApp({ win }: { win: WindowState }) {
@@ -32,7 +32,7 @@ export default function ContactApp({ win }: { win: WindowState }) {
       statusBar={<StatusBar items={[status]} />}
     >
       <div className="flex items-center gap-3">
-        <PixelIcon name="mail" size={40} />
+        <Icon name="mail" size={40} />
         <div>
           <SystemLabel>Contato</SystemLabel>
           <p className="mt-1 leading-snug">
@@ -44,7 +44,7 @@ export default function ContactApp({ win }: { win: WindowState }) {
       <div className="mt-5 space-y-2">
         <label
           htmlFor="contact-email"
-          className="font-mono text-[11px] text-navy/70 uppercase"
+          className="text-[13px] font-semibold text-navy/60"
         >
           E-mail
         </label>
@@ -54,24 +54,26 @@ export default function ContactApp({ win }: { win: WindowState }) {
             readOnly
             value={contacts.email}
             onFocus={(event) => event.currentTarget.select()}
-            className="min-h-10 min-w-0 flex-1 border-2 border-ink bg-paper px-2 font-mono text-sm shadow-[inset_2px_2px_0_var(--color-steel)]"
+            className="min-h-10 min-w-0 flex-1 rounded-full bg-mist px-4 font-mono text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-royal"
           />
-          <RetroButton onClick={copyEmail}>Copiar</RetroButton>
+          <Button onClick={copyEmail}>Copiar</Button>
         </div>
       </div>
 
-      <ul className="mt-5 border-t border-dashed border-steel">
+      <ul className="mt-5 space-y-2">
         {links.map((link) => (
           <li
             key={link.label}
-            className="flex items-center justify-between border-b border-dashed border-steel py-2"
+            className="flex items-center justify-between rounded-2xl bg-mist px-4 py-2.5 transition-colors duration-150 hover:bg-sun-soft"
           >
-            <span className="font-pixel uppercase">{link.label}</span>
+            <span className="font-display font-medium text-navy">
+              {link.label}
+            </span>
             <a
               href={link.href}
               target="_blank"
               rel="noreferrer"
-              className="group retro-link font-mono text-sm text-royal"
+              className="group link-underline text-sm font-bold text-royal"
             >
               abrir{" "}
               <span
@@ -86,9 +88,9 @@ export default function ContactApp({ win }: { win: WindowState }) {
       </ul>
 
       <div className="mt-5">
-        <RetroLinkButton href={`mailto:${contacts.email}`} variant="primary">
+        <LinkButton href={`mailto:${contacts.email}`} variant="primary">
           Enviar e-mail
-        </RetroLinkButton>
+        </LinkButton>
       </div>
     </ManagedWindow>
   );

@@ -2,9 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { usePageTransition } from "../transition/PageTransition";
-import PixelIcon from "./PixelIcon";
-import RetroWindow from "./RetroWindow";
-import { RetroButton } from "./ui";
+import Icon from "./Icon";
+import OsWindow from "./OsWindow";
+import { Button } from "./ui";
 
 /** 404 como mensagem de erro do sistema. */
 export default function NotFoundDialog() {
@@ -19,7 +19,7 @@ export default function NotFoundDialog() {
   return (
     <main className="wallpaper fixed inset-0">
       <h1 className="sr-only">Erro 404: arquivo não encontrado</h1>
-      <RetroWindow
+      <OsWindow
         title="Erro 404"
         icon="error"
         variant="dialog"
@@ -29,9 +29,11 @@ export default function NotFoundDialog() {
         onClose={() => navigate("/", { label: "Desktop" })}
       >
         <div className="flex gap-4">
-          <PixelIcon name="error" size={44} />
+          <Icon name="error" size={44} />
           <div className="min-w-0 space-y-2">
-            <p className="font-pixel text-xl text-royal uppercase">Erro 404</p>
+            <p className="font-display text-xl font-medium text-royal">
+              Erro 404
+            </p>
             <p className="leading-snug">
               O arquivo que você procurava não foi encontrado.
             </p>
@@ -41,14 +43,14 @@ export default function NotFoundDialog() {
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
-          <RetroButton variant="primary" onClick={goBack}>
+          <Button variant="primary" onClick={goBack}>
             Voltar
-          </RetroButton>
-          <RetroButton onClick={() => navigate("/", { label: "Desktop" })}>
+          </Button>
+          <Button onClick={() => navigate("/", { label: "Desktop" })}>
             Desktop
-          </RetroButton>
+          </Button>
         </div>
-      </RetroWindow>
+      </OsWindow>
     </main>
   );
 }

@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Pixelify_Sans } from "next/font/google";
+import { Fredoka, IBM_Plex_Mono, Nunito } from "next/font/google";
 import "./globals.css";
-import CrtOverlay from "../components/effects/CrtOverlay";
 import { PageTransitionProvider } from "../components/transition/PageTransition";
 
-// Pixel: menus, labels, title bars, botões. Mono: dados técnicos e caminhos.
+// Display (arredondada): títulos, menus, botões. Mono: dados técnicos.
 // Sans: textos de leitura.
-const pixel = Pixelify_Sans({
+const display = Fredoka({
   subsets: ["latin"],
-  weight: ["400", "600"],
-  variable: "--font-pixel-face",
+  weight: ["400", "500", "600"],
+  variable: "--font-display-face",
   display: "swap",
 });
 
@@ -20,9 +19,9 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const sans = IBM_Plex_Sans({
+const sans = Nunito({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans-face",
   display: "swap",
 });
@@ -30,7 +29,7 @@ const sans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "Newt OS · Portfolio",
   description:
-    "Portfólio de Newthon Silveira Araujo em forma de computador pessoal retrô.",
+    "Portfólio de Newthon Silveira Araujo em forma de computador pessoal.",
 };
 
 export default function RootLayout({
@@ -41,11 +40,10 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${pixel.variable} ${mono.variable} ${sans.variable}`}
+      className={`${display.variable} ${mono.variable} ${sans.variable}`}
     >
       <body>
         <PageTransitionProvider>{children}</PageTransitionProvider>
-        <CrtOverlay />
       </body>
     </html>
   );

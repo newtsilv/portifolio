@@ -45,7 +45,7 @@ export const portfolioSections: PortfolioSection[] = [
   {
     id: "about",
     title: "Sobre mim",
-    windowTitle: "SOBRE_MIM",
+    windowTitle: "Sobre mim",
     path: "C:\\Users\\newt\\sobre_mim",
     icon: "user",
     message: "Um pouquinho sobre quem eu sou.",
@@ -53,7 +53,7 @@ export const portfolioSections: PortfolioSection[] = [
   {
     id: "projects",
     title: "Projetos",
-    windowTitle: "PROJETOS",
+    windowTitle: "Projetos",
     path: "C:\\Users\\newt\\Projetos\\",
     icon: "folder",
     message: "Aqui ficam meus projetos. Cada um abre como um programa!",
@@ -61,7 +61,7 @@ export const portfolioSections: PortfolioSection[] = [
   {
     id: "skills",
     title: "Skills",
-    windowTitle: "PROGRAMAS_INSTALADOS",
+    windowTitle: "Skills",
     path: "C:\\skills\\",
     icon: "chip",
     message: "As ferramentas que eu uso para criar minhas ideias.",
@@ -69,7 +69,7 @@ export const portfolioSections: PortfolioSection[] = [
   {
     id: "contact",
     title: "Contato",
-    windowTitle: "CONTATO",
+    windowTitle: "Contato",
     path: "C:\\Users\\newt\\contato",
     icon: "mail",
     message: "Quer conversar? É por aqui.",
@@ -77,7 +77,7 @@ export const portfolioSections: PortfolioSection[] = [
   {
     id: "resume",
     title: "Currículo",
-    windowTitle: "CURRICULO.TXT",
+    windowTitle: "Currículo",
     path: "C:\\Users\\newt\\Documentos\\curriculo.txt",
     icon: "document",
     message: "Minha trajetória em formato de currículo.",

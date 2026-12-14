@@ -17,7 +17,7 @@ export type WindowState = {
   z: number;
   minimized: boolean;
   maximized: boolean;
-  /** Ordem de abertura: define a cascata e a ordem na taskbar. */
+  /** Ordem de abertura: define a cascata e a ordem na barra do topo. */
   seq: number;
 };
 
